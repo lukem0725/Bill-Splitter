@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { computeSplit, formatMoney } from "./split";
+import ThemeToggle from "./ThemeToggle";
 
 const STORAGE_KEY = "bill-splitter-v1";
 const TIP_PRESETS = [0, 15, 18, 20];
@@ -105,7 +106,10 @@ export default function Home() {
           <h1>Bill Splitter</h1>
           <p className="muted">Add who&apos;s at the table, list what was ordered, and see who owes what.</p>
         </div>
-        <button className="ghost" onClick={reset}>Start over</button>
+        <div className="row">
+          <ThemeToggle />
+          <button className="ghost" onClick={reset}>Start over</button>
+        </div>
       </header>
 
       <div className="layout">

@@ -1,16 +1,53 @@
-/* Light theme only, by design. */
+/* Light by default; dark follows the system unless the user picks a theme. */
 :root {
   color-scheme: light;
   --bg: #f6f5f1;
   --card: #ffffff;
+  --field: #ffffff;
   --ink: #1d1f1e;
   --muted: #6b706d;
   --line: #e3e1da;
   --accent: #1f7a5a;
+  --on-accent: #ffffff;
   --accent-soft: #e4f2ec;
+  --danger: #b3261e;
   --warn: #9a5b00;
   --warn-soft: #fff4e0;
   --radius: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #141716;
+    --card: #1c201e;
+    --field: #232826;
+    --ink: #e8ebe9;
+    --muted: #9aa29e;
+    --line: #313835;
+    --accent: #4cc596;
+    --on-accent: #0d1f17;
+    --accent-soft: #1d3a2e;
+    --danger: #ff8a80;
+    --warn: #f3c068;
+    --warn-soft: #3a2e17;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141716;
+  --card: #1c201e;
+  --field: #232826;
+  --ink: #e8ebe9;
+  --muted: #9aa29e;
+  --line: #313835;
+  --accent: #4cc596;
+  --on-accent: #0d1f17;
+  --accent-soft: #1d3a2e;
+  --danger: #ff8a80;
+  --warn: #f3c068;
+  --warn-soft: #3a2e17;
 }
 
 * { box-sizing: border-box; }
@@ -44,7 +81,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 input {
   font: inherit;
   color: inherit;
-  background: #fff;
+  background: var(--field);
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 8px 10px;
@@ -58,7 +95,7 @@ button {
   cursor: pointer;
   border: 1px solid var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-radius: 8px;
   padding: 8px 14px;
   white-space: nowrap;
@@ -70,7 +107,7 @@ button.icon {
   background: transparent; color: var(--muted); border: none;
   width: 32px; height: 36px; padding: 0; font-size: 20px; flex: none;
 }
-button.icon:hover { color: #b3261e; }
+button.icon:hover { color: var(--danger); }
 
 .row { display: flex; gap: 8px; align-items: center; }
 .grow { flex: 1; }
@@ -85,7 +122,7 @@ button.icon:hover { color: #b3261e; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
 .chip {
-  background: #fff; color: var(--muted); border: 1px solid var(--line);
+  background: var(--field); color: var(--muted); border: 1px solid var(--line);
   border-radius: 999px; padding: 3px 12px; font-size: 13px;
 }
 .chip.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }

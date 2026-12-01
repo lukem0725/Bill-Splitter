@@ -1,6 +1,6 @@
 # Bill Splitter
 
-A simple Next.js app for splitting a bill item by item. No login, runs locally, light theme only.
+A simple Next.js app for splitting a bill item by item. No login, runs locally, with light and dark themes (Auto follows your system setting).
 
 ## Run it
 
