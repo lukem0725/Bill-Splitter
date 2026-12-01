@@ -1,5 +1,7 @@
 import Script from "next/script";
 import "./globals.css";
+import { AuthProvider } from "./AuthProvider";
+import NavBar from "./NavBar";
 
 export const metadata = {
   title: "Bill Splitter",
@@ -15,7 +17,12 @@ export default function RootLayout({ children }) {
       <head>
         <Script id="theme" strategy="beforeInteractive">{themeScript}</Script>
       </head>
-      <body>{children}</body>
+      <body>
+        <AuthProvider>
+          <NavBar />
+          {children}
+        </AuthProvider>
+      </body>
     </html>
   );
 }

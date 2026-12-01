@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { computeSplit, formatMoney } from "./split";
-import ThemeToggle from "./ThemeToggle";
+import { BILL_STORAGE_KEY as STORAGE_KEY, computeSplit, formatMoney } from "./split";
+import { RequireAuth } from "./AuthProvider";
+import { supabase } from "../lib/supabase";
 
-const STORAGE_KEY = "bill-splitter-v1";
 const TIP_PRESETS = [0, 15, 18, 20];
 
 let nextId = 1;
@@ -22,8 +22,18 @@ function freshState() {
 }
 
 export default function Home() {
+  return (
+    <RequireAuth>
+      <Splitter />
+    </RequireAuth>
+  );
+}
+
+function Splitter() {
   const [state, setState] = useState(null);
   const [newPerson, setNewPerson] = useState("");
+  const [title, setTitle] = useState("");
+  const [saveStatus, setSaveStatus] = useState({ kind: "idle", message: "" });
   const loaded = useRef(false);
 
   // Load saved bill (or start fresh) once, in the browser only.
@@ -96,7 +106,38 @@ export default function Home() {
   }
 
   function reset() {
-    if (confirm("Clear this bill and start over?")) setState(freshState());
+    if (confirm("Clear this bill and start over?")) {
+      setState(freshState());
+      setTitle("");
+      setSaveStatus({ kind: "idle", message: "" });
+    }
+  }
+
+  // ---- save to history ----
+  async function save(e) {
+    e.preventDefault();
+    setSaveStatus({ kind: "saving", message: "Saving…" });
+    const { error } = await supabase.from("splits").insert({
+      title: title.trim() || `Bill on ${new Date().toLocaleDateString()}`,
+      total_cents: result.total,
+      data: {
+        people,
+        items,
+        taxPercent,
+        tipPercent,
+        result: {
+          subtotal: result.subtotal,
+          tax: result.tax,
+          tip: result.tip,
+          total: result.total,
+          perPerson: result.perPerson.map(({ id, name, subtotal, tax, tip, total }) => ({
+            id, name, subtotal, tax, tip, total,
+          })),
+        },
+      },
+    });
+    if (error) setSaveStatus({ kind: "error", message: `Couldn't save: ${error.message}` });
+    else setSaveStatus({ kind: "saved", message: "Saved to your history." });
   }
 
   return (
@@ -106,10 +147,7 @@ export default function Home() {
           <h1>Bill Splitter</h1>
           <p className="muted">Add who&apos;s at the table, list what was ordered, and see who owes what.</p>
         </div>
-        <div className="row">
-          <ThemeToggle />
-          <button className="ghost" onClick={reset}>Start over</button>
-        </div>
+        <button className="ghost" onClick={reset}>Start over</button>
       </header>
 
       <div className="layout">
@@ -268,6 +306,23 @@ export default function Home() {
             <div><dt>Tip</dt><dd>{formatMoney(result.tip)}</dd></div>
             <div className="grand"><dt>Total</dt><dd>{formatMoney(result.total)}</dd></div>
           </dl>
+
+          <form className="save" onSubmit={save}>
+            <input
+              aria-label="Name this bill"
+              placeholder="Name this bill (optional)"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+            <button type="submit" disabled={result.total === 0 || saveStatus.kind === "saving"}>
+              Save
+            </button>
+          </form>
+          {saveStatus.message && (
+            <p className={`small save-status ${saveStatus.kind === "error" ? "error" : "muted"}`}>
+              {saveStatus.message}
+            </p>
+          )}
         </aside>
       </div>
     </main>

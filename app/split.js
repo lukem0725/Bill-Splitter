@@ -1,5 +1,8 @@
 // Pure money math, all in integer cents so totals always add up exactly.
 
+// Where the bill being edited is kept in the browser.
+export const BILL_STORAGE_KEY = "bill-splitter-v1";
+
 export function toCents(value) {
   const n = parseFloat(String(value).replace(/[^0-9.]/g, ""));
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0;
